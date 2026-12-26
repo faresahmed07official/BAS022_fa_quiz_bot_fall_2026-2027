@@ -1,0 +1,2644 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>BAS022_BOT</title>
+<style>
+  /* =========================================================
+     THEME TOKENS
+  ========================================================= */
+  :root{
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --surface-2: #eef1f8;
+    --border: #dde2ee;
+    --text: #1c2333;
+    --text-soft: #5a637a;
+    --text-faint: #8992a8;
+    --primary: #3949ab;
+    --primary-ink: #ffffff;
+    --primary-soft: #e7e9fb;
+    --accent: #0f9d8f;
+    --accent-soft: #dcf5f1;
+    --danger: #d64545;
+    --danger-soft: #fbe4e4;
+    --warn: #c98a1e;
+    --radius-lg: 18px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 2px rgba(28,35,51,.04), 0 8px 24px -8px rgba(28,35,51,.12);
+    --font-display: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", system-ui, sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", system-ui, sans-serif;
+  }
+  [data-theme="dark"]{
+    --bg: #10141f;
+    --surface: #181e2c;
+    --surface-2: #1f2637;
+    --border: #2b3346;
+    --text: #e7ebf6;
+    --text-soft: #a3adc6;
+    --text-faint: #6d7791;
+    --primary: #7c8ef0;
+    --primary-ink: #10141f;
+    --primary-soft: #262d47;
+    --accent: #3fd8c4;
+    --accent-soft: #17332f;
+    --danger: #f27979;
+    --danger-soft: #3a1f22;
+    --warn: #e0ac48;
+    --shadow: 0 1px 2px rgba(0,0,0,.2), 0 12px 28px -10px rgba(0,0,0,.55);
+  }
+
+  *,*::before,*::after{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-bottom: env(safe-area-inset-bottom);
+    transition: background .25s ease, color .25s ease;
+  }
+  h1,h2,h3{ font-family: var(--font-display); margin:0; letter-spacing:-0.01em; }
+  p{ margin:0; }
+  button{ font-family: inherit; }
+  input, select, textarea { font-family: inherit; }
+
+  .app-shell{ max-width: 760px; margin: 0 auto; padding: 0 18px 40px; }
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 18px 0 14px;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; min-width:0; }
+  .brand-logo{
+    min-width:58px; height:38px; padding:0 7px; box-sizing:border-box;
+    border-radius:10px; background:var(--primary); color:var(--primary-ink);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:13px; white-space:nowrap; flex-shrink:0; overflow:hidden;
+  }
+  .brand-logo img{ width:100%; height:100%; object-fit:cover; }
+  .brand-name{ font-weight:700; font-size:17px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  .theme-toggle{
+    display:flex; align-items:center; justify-content:center;
+    width:42px; height:42px; border-radius:50%;
+    border:1px solid var(--border); background: var(--surface);
+    color: var(--text); cursor:pointer; flex-shrink:0;
+    box-shadow: var(--shadow);
+  }
+  .theme-toggle:active{ transform: scale(.94); }
+
+  /* ---------- Cards / surfaces ---------- */
+  .card{
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    padding: 20px;
+  }
+  .card + .card{ margin-top: 16px; }
+  .section-title{ font-size: 13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color: var(--text-soft); margin-bottom:10px; }
+  .hint{ font-size:13px; color: var(--text-faint); margin-top:6px; }
+
+  /* ---------- Home screen ---------- */
+  .hero{ text-align:center; padding: 8px 4px 4px; }
+  .hero h1{ font-size: 26px; }
+  .hero p{
+    color: var(--text-soft);
+    margin-top:6px;
+    font-size:14.5px;
+    white-space: pre-line;
+}
+  .bank-stat{
+    display:inline-flex; align-items:center; gap:8px; margin-top:14px;
+    background: var(--primary-soft); color: var(--primary);
+    padding:8px 14px; border-radius: 999px; font-weight:600; font-size:13.5px;
+  }
+
+  .option-grid{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{
+    border:1px solid var(--border); background: var(--surface-2);
+    color: var(--text); padding:10px 16px; border-radius: 999px;
+    font-size:14px; font-weight:600; cursor:pointer; user-select:none;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .chip.active{ background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
+  .chip:active{ transform: scale(.97); }
+
+  .custom-row{ display:flex; gap:8px; margin-top:10px; align-items:center; }
+  .num-input{
+    width:100%; padding:11px 14px; border-radius: var(--radius-md);
+    border:1px solid var(--border); background: var(--surface-2); color: var(--text);
+    font-size:15px;
+  }
+  .num-input:focus, select:focus{ outline: 2px solid var(--primary); outline-offset: 1px; }
+
+  .toggle-row{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 12px 2px;
+  }
+  .toggle-row + .toggle-row{ border-top: 1px solid var(--border); }
+  .toggle-label{ font-size:14.5px; font-weight:600; }
+  .toggle-sub{ font-size:12.5px; color: var(--text-faint); margin-top:2px; }
+
+  .switch{ position:relative; width:46px; height:27px; flex-shrink:0; }
+  .switch input{ opacity:0; width:100%; height:100%; margin:0; position:absolute; cursor:pointer; z-index:1; }
+  .switch .track{
+    position:absolute; inset:0; background: var(--border); border-radius:999px; transition:.2s;
+  }
+  .switch .thumb{
+    position:absolute; top:3px; left:3px; width:21px; height:21px; border-radius:50%;
+    background:#fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition:.2s;
+  }
+  .switch input:checked ~ .track{ background: var(--primary); }
+  .switch input:checked ~ .thumb{ transform: translateX(19px); }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding: 13px 20px; border-radius: var(--radius-md); border:none;
+    font-weight:700; font-size:15px; cursor:pointer; width:100%;
+    transition: transform .1s ease, opacity .15s ease;
+  }
+  .btn:active{ transform: scale(.98); }
+  .btn-primary{ background: var(--primary); color: var(--primary-ink); }
+  .btn-secondary{ background: var(--surface-2); color: var(--text); border:1px solid var(--border); }
+  .btn-ghost{ background: transparent; color: var(--primary); }
+  .btn-danger-outline{ background: transparent; color: var(--danger); border:1px solid var(--danger); }
+  .btn[disabled]{ opacity:.5; cursor:not-allowed; }
+  .btn-row{ display:flex; gap:10px; }
+  .btn-row .btn{ flex:1; }
+
+  /* ---------- Search / Bank review ---------- */
+  .search-input-wrap{ position:relative; }
+  .search-input{
+    width:100%; padding: 12px 14px 12px 40px; border-radius: var(--radius-md);
+    border:1px solid var(--border); background: var(--surface-2); color: var(--text); font-size:15px;
+  }
+  .search-icon{ position:absolute; left:13px; top:50%; transform:translateY(-50%); color: var(--text-faint); }
+  .search-results{ margin-top:12px; max-height: 460px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; }
+  .bank-item{
+    border:1px solid var(--border); border-radius: var(--radius-md); padding:14px;
+    background: var(--surface-2);
+  }
+  .bank-item-header{ display:flex; align-items:flex-start; gap:10px; }
+  .question-number{
+    width:30px; min-width:30px; height:30px; flex:0 0 30px; margin-top:1px;
+    display:flex; align-items:center; justify-content:center;
+    border:1px solid var(--border); border-radius:9px;
+    background:var(--surface); color:var(--primary);
+    font-size:13px; line-height:1; font-weight:800;
+  }
+  .bank-item-text{ font-size:14px; font-weight:700; line-height:1.4; unicode-bidi: plaintext; }
+  .bank-item .options-list{ margin-top:10px; }
+  .bank-item .option-btn{ cursor:default; padding:10px 12px; font-size:13.5px; }
+  .search-empty{ text-align:center; color: var(--text-faint); font-size:13.5px; padding: 14px 0; }
+  .selected-bar{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-top:10px; font-size:13px; color: var(--text-soft);
+  }
+
+  /* ---------- Quiz screen ---------- */
+  .quiz-header{
+    display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom: 14px;
+  }
+  .q-counter{ font-size:13.5px; font-weight:700; color: var(--text-soft); }
+  .timer-pill{
+    display:flex; align-items:center; gap:6px; font-weight:700; font-size:14px;
+    background: var(--surface-2); border:1px solid var(--border); padding:7px 13px; border-radius:999px;
+  }
+  .timer-pill.low{ background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+
+  .progress-track{ height:6px; background: var(--surface-2); border-radius:999px; overflow:hidden; margin-bottom:18px; }
+  .progress-fill{ height:100%; background: var(--primary); border-radius:999px; transition: width .25s ease; }
+
+  .question-text{ font-size:18px; font-weight:700; line-height:1.5; margin-bottom:18px; unicode-bidi: plaintext; }
+
+  .options-list{ display:flex; flex-direction:column; gap:10px; }
+  .option-btn{
+    display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+    padding:14px 16px; border-radius: var(--radius-md); border:1.5px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-size:15px; cursor:pointer;
+    unicode-bidi: plaintext;
+  }
+  .option-btn .letter{
+    flex-shrink:0; width:28px; height:28px; border-radius:50%; border:1.5px solid var(--border);
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; color: var(--text-soft);
+  }
+  .option-btn.selected{ border-color: var(--primary); background: var(--primary-soft); }
+  .option-btn.selected .letter{ background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
+  .option-btn:active{ transform: scale(.99); }
+  .option-btn:disabled{ cursor:default; }
+
+  .review-option.correct{ border-color: var(--accent); background: var(--accent-soft); }
+  .review-option.wrong{ border-color: var(--danger); background: var(--danger-soft); }
+  .review-tag{ margin-left:auto; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; flex-shrink:0; }
+  .review-tag.correct{ color: var(--accent); }
+  .review-tag.wrong{ color: var(--danger); }
+
+  .feedback-banner{
+    margin-top:14px; padding:12px 14px; border-radius: var(--radius-md);
+    font-weight:700; font-size:14px; line-height:1.4; unicode-bidi: plaintext;
+  }
+  .feedback-banner.correct{ background: var(--accent-soft); color: var(--accent); }
+  .feedback-banner.wrong{ background: var(--danger-soft); color: var(--danger); }
+
+  .nav-row{ display:flex; gap:10px; margin-top:20px; }
+  .nav-row .btn{ flex:1; }
+
+  .navigator{ display:flex; flex-wrap:wrap; gap:7px; margin-top:16px; }
+  .nav-dot{
+    width:34px; height:34px; border-radius:9px; border:1.5px solid var(--border);
+    background: var(--surface-2); color: var(--text-soft); font-size:12.5px; font-weight:700;
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .nav-dot.answered{ background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+  .nav-dot.current{ outline: 2px solid var(--primary); outline-offset:2px; }
+
+  /* ---------- Result screen ---------- */
+  .result-hero{ text-align:center; padding: 6px 4px 10px; }
+  .ring-wrap{ position:relative; width:168px; height:168px; margin: 6px auto 4px; }
+  .ring-score{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .ring-score .pct{ font-size:34px; font-weight:800; font-family: var(--font-display); }
+  .ring-score .lbl{ font-size:12.5px; color: var(--text-faint); font-weight:600; letter-spacing:.03em; }
+
+  .stat-grid{ display:grid; grid-template-columns: repeat(3,1fr); gap:10px; margin-top:18px; }
+  .stat-box{ background: var(--surface-2); border-radius: var(--radius-md); padding:14px 8px; text-align:center; }
+  .stat-box .num{ font-size:20px; font-weight:800; }
+  .stat-box .lbl{ font-size:11.5px; color: var(--text-faint); margin-top:2px; font-weight:600; text-transform:uppercase; letter-spacing:.03em; }
+  .stat-box.correct .num{ color: var(--accent); }
+  .stat-box.wrong .num{ color: var(--danger); }
+  .stat-box.unanswered .num{ color: var(--warn); }
+
+  /* ---------- Footer ---------- */
+  .site-footer{ text-align:center; margin-top: 26px; padding: 10px 0 4px; }
+  .site-footer .author{ font-size:11.5px; color: var(--text-faint); letter-spacing:.02em; }
+  .site-footer .title{
+    font-size:10.5px;
+    color: var(--text-faint);
+    opacity:.75;
+    margin-top:2px;
+    white-space: pre-line;
+    line-height: 1.6;
+}
+
+  .screen{ display:none; }
+  .screen.active{ display:block; animation: fadeIn .2s ease; }
+  @keyframes fadeIn{ from{ opacity:0; transform: translateY(4px);} to{ opacity:1; transform:none; } }
+
+  .banner{
+    display:flex; align-items:center; gap:10px; background: var(--accent-soft); color: var(--accent);
+    border-radius: var(--radius-md); padding: 12px 14px; font-size:13.5px; font-weight:600; margin-bottom:14px;
+  }
+
+  @media (max-width: 420px){
+    .stat-grid{ gap:8px; }
+    .ring-wrap{ width:150px; height:150px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-logo" id="brandLogo">Q</div>
+      <div class="brand-name" id="brandName">Quiz Bot</div>
+    </div>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+      <svg id="themeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+    </button>
+  </div>
+
+  <!-- ============================================================
+       SCREEN: HOME
+  ============================================================= -->
+  <div class="screen active" id="screen-home">
+
+    <div class="card hero">
+      <h1 id="homeTitle">Quiz Bot</h1>
+      <p id="homeSubtitle">Test your knowledge — set your options and start.</p>
+      <div class="bank-stat" id="bankStat">0 questions loaded</div>
+    </div>
+
+    <div id="resumeBanner" style="display:none" class="card">
+      <div class="banner" style="margin-bottom:10px;">You have an unfinished quiz in progress.</div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnResume">Resume Quiz</button>
+        <button class="btn btn-secondary" id="btnDiscardResume">Discard</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Question Sections</div>
+      <div class="option-grid" id="sectionChips"></div>
+      <p class="hint" id="sectionHint">Choose Full Bank or one or more sections. All questions in the selected sections will be included.</p>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Quiz Options</div>
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">Shuffle Questions</div>
+          <div class="toggle-sub">Randomize question order each attempt</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="toggleShuffleQ"><span class="track"></span><span class="thumb"></span></label>
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">Shuffle Answers</div>
+          <div class="toggle-sub">Randomize option order per question</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="toggleShuffleA"><span class="track"></span><span class="thumb"></span></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Quiz Timer</div>
+      <div class="option-grid" id="timerChips"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Question Bank Review</div>
+      <p class="hint" style="margin:-2px 0 12px;">Browse questions from the selected section(s), with the correct answer highlighted. Question numbering restarts from 1 whenever the visible section selection changes.</p>
+      <div class="search-input-wrap">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" class="search-input" id="searchInput" placeholder="Search by keyword…">
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+
+    <button class="btn btn-primary" id="btnStart" style="margin-top:6px;">Start Quiz</button>
+
+    <div class="site-footer">
+      <div class="author" id="footerAuthor"></div>
+      <div class="title" id="footerTitle"></div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SCREEN: QUIZ
+  ============================================================= -->
+  <div class="screen" id="screen-quiz">
+    <div class="card">
+      <div class="quiz-header">
+        <div class="q-counter" id="qCounter">Question 1 of 10</div>
+        <div class="timer-pill" id="timerPill" style="display:none">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          <span id="timerText">00:00</span>
+        </div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="question-text" id="questionText"></div>
+      <div class="options-list" id="optionsList"></div>
+      <div class="feedback-banner" id="feedbackBanner" style="display:none"></div>
+      <div class="nav-row">
+        <button class="btn btn-secondary" id="btnPrev">Previous</button>
+        <button class="btn btn-primary" id="btnNext">Next Question</button>
+      </div>
+      <div class="navigator" id="navigator"></div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SCREEN: RESULT
+  ============================================================= -->
+  <div class="screen" id="screen-result">
+    <div class="card result-hero">
+      <h1>Quiz Completed!</h1>
+      <div class="ring-wrap">
+        <svg width="168" height="168" viewBox="0 0 168 168">
+          <circle cx="84" cy="84" r="74" fill="none" stroke="var(--surface-2)" stroke-width="14"/>
+          <circle id="ringProgress" cx="84" cy="84" r="74" fill="none" stroke="var(--primary)" stroke-width="14" stroke-linecap="round" stroke-dasharray="465" stroke-dashoffset="465" transform="rotate(-90 84 84)"/>
+        </svg>
+        <div class="ring-score">
+          <div class="pct" id="scorePct">0%</div>
+          <div class="lbl" id="scoreFrac">0 / 0</div>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box correct"><div class="num" id="statCorrect">0</div><div class="lbl">Correct</div></div>
+        <div class="stat-box wrong"><div class="num" id="statWrong">0</div><div class="lbl">Wrong</div></div>
+        <div class="stat-box unanswered"><div class="num" id="statUnanswered">0</div><div class="lbl">Unanswered</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="btnReview">Review Answers</button>
+        <button class="btn btn-primary" id="btnRetry">Retry Quiz</button>
+      </div>
+      <button class="btn btn-ghost" id="btnHome" style="margin-top:10px;">Back to Home</button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SCREEN: REVIEW
+  ============================================================= -->
+  <div class="screen" id="screen-review">
+    <div class="card">
+      <h1 style="font-size:20px;margin-bottom:14px;">Review Answers</h1>
+      <div id="reviewList"></div>
+      <button class="btn btn-primary" id="btnBackToResult" style="margin-top:6px;">Back to Result</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* =====================================================================
+   SITE CONFIGURATION
+   Edit anything in this object to rebrand or reconfigure the site.
+   Nothing else in the code needs to change.
+===================================================================== */
+const SITE_CONFIG = {
+  siteName: "QUIZ BOT",
+  // Logo: put a short text (e.g. initials) OR an image URL below.
+  // If logoImageUrl is set (non-empty), it is used instead of logoText.
+  logoText: "WZ",
+  logoImageUrl: "", // e.g. "https://yourdomain.com/logo.png" or a base64 data URI
+
+  authorName: "Powered by: Eng: Hosni El-Wazeer",
+  authorTitle: 'ᴇɴɢ | "ɢᴇɴᴇʀᴀʟ - ᴍᴇᴄ" ʟᴇᴀᴅᴇʀ\n01201941328',
+
+  defaultTheme: "light", // "light" or "dark" (used only if user has no saved preference)
+
+  homeTitle: "El-Wazeer_BAS022_BOT",
+  homeSubtitle: "Dr: Habiba Mohamed Mohamed\nFall 2026 - 2027",
+
+  // Options offered on the home screen
+  timerOptionsMinutes: [0, 5, 10, 15, 20, 30, 45, 60], // 0 = "No Timer"
+
+  // Defaults pre-selected on first load
+  defaultTimerMinutes: 0,
+  defaultShuffleQuestions: true,
+  defaultShuffleAnswers: false
+};
+
+/* =====================================================================
+   QUESTION BANK
+   -------------------------------------------------------------------
+   EDIT THIS SECTION ONLY to add or remove questions.
+   Nothing else in the code needs to change — the app automatically
+   adapts to any number of questions, and to any number of options.
+
+   FORMAT — plain text, easy to paste from Excel or type by hand:
+
+   Section: Fire Safety
+
+   Question 1:
+   Question text here?
+   A. First choice
+   B. Second choice
+   C. Third choice
+   D. Fourth choice
+   Answer: A
+
+   Question 2:
+   Second question text?
+   A. First choice
+   B. Second choice
+   Answer: B
+
+   RULES:
+   - Start each group with a line "Section: Section Name".
+   - All questions after a Section line belong to that section until another Section line appears.
+   - The app automatically creates the section buttons from the Section lines in the bank.
+   - Use "Full Bank" in the app to include every question.
+   - You can select one section or multiple sections at the same time.
+   - Start every question with a line "Question <number>:" (the number
+     itself is not used by the app — it's just a separator for you).
+   - Then the question text on the next line.
+   - Then one option per line, formatted as "A. text", "B. text", etc.
+   - You are NOT limited to four options — add "E.", "F." and so on if
+     a question needs more choices; the app renders however many you give it.
+   - For a True/False question, just give two options:
+       A. True
+       B. False
+   - If a question only has two real options, simply do not write a
+     "C." or "D." line at all — do not leave them empty. Any option line
+     left blank (e.g. "C.") is automatically ignored too, so nothing
+     ever shows an empty choice.
+   - End every question with "Answer: <letter>" matching one of the
+     option letters you used above.
+   - Leave a blank line between questions (optional, just for readability).
+
+   EXCEL WORKFLOW:
+   If your Excel sheet has columns Question | A | B | C | D | Answer,
+   build one text block per row following the pattern above (a simple
+   Excel formula with CONCAT/TEXTJOIN can generate this block per row),
+   then paste all the blocks below, one after another.
+===================================================================== */
+const QUESTION_BANK_TEXT = `
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 1:
+Magnetic field has no effect on a static charge, but only affects moving charges.
+A. TRUE
+B. FALSE
+C. 
+D. 
+E. 
+Answer: A
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 2:
+Electric power is the rate at which energy is transferred to or from a part of an electric circuit.
+A. TRUE
+B. FALSE
+C. 
+D. 
+E. 
+Answer: A
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 3:
+A metallic wire has the smallest resistance when it is:
+A. Thin, short and hot
+B. Thick, short and cool
+C. Thin, short and cool
+D. Thick, long and hot
+E. 
+Answer: B
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 4:
+The magnetic field at distance x from a long straight current-carrying conductor is B. What is the field at distance x/2?
+A. 2B
+B. B/4
+C. B/2
+D. 4B
+E. 
+Answer: A
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 5:
+Two isolated metallic spheres of radii r and 3r carry the same charge Q. Which stores more electric energy?
+A. The smaller sphere
+B. Needs more information
+C. The larger sphere
+D. Both have the same value
+E. 
+Answer: A
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 6:
+Which statement about electric force is incorrect?
+A. The force between two electrons separated by d is larger than that between two protons
+B. It may be attractive or repulsive
+C. The force between a proton and an electron is much stronger than the gravitational force between them
+D. It decreases with the inverse square of the distance
+E. 
+Answer: A
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 7:
+Wire A has twice the cross-sectional area of wire B. The resistance of wire B is ___ the resistance of wire A (same material and length).
+A. 1/4 as much as
+B. Twice as much as
+C. The same as
+D. 1/2 as much as
+E. 
+Answer: B
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 8:
+Electric flux depends on:
+A. Inside charge
+B. Outside charge
+C. Distance
+D. Shape
+E. 
+Answer: A
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 9:
+Electrons are accelerated from rest through 350 V and move in a magnetic field on a curved path of radius 7.5 cm. Which option gives the angular speed and period?
+A. 3 × 10^8 rad/s, 30 ns
+B. 2 × 10^9 rad/s, 50 ns
+C. 1.5 × 10^8 rad/s, 43 ns
+D. 1.5 × 10^9 rad/s, 40 ns
+E. 
+Answer: C
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 10:
+A capacitor is connected to a battery. A dielectric with relative permittivity 2.5 is inserted. Find Q(without dielectric) : Q(with dielectric).
+A. 0.0444444444444444
+B. 0.209722222222222
+C. 0.0430555555555556
+D. 0.0868055555555556
+E. 
+Answer: D
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 11:
+A parallel-plate air capacitor connected to a constant-voltage source has dielectric K=2 inserted. What happens to C and Q?
+A. C=Co/2, Q=Qo/2
+B. C=Co/2, Q=2Qo
+C. C=2Co, Q=Qo/2
+D. C=2Co, Q=2Qo
+E. 
+Answer: D
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 12:
+When does a dielectric become a conductor?
+A. In the presence of a magnetic field
+B. At high temperature
+C. At dielectric breakdown
+D. At avalanche breakdown
+E. 
+Answer: C
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 13:
+Potential difference is the work done in moving a unit positive charge from one point to another in an electric field.
+A. TRUE
+B. FALSE
+C. 
+D. 
+E. 
+Answer: A
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 14:
+The current density in a conductor is inversely proportional to the electric field in the conductor.
+A. FALSE
+B. TRUE
+C. 
+D. 
+E. 
+Answer: A
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 15:
+Three 100 W bulbs are connected in the shown circuit. Which bulb(s) are brightest?
+A. B
+B. A
+C. C
+D. All three are equally bright
+E. 
+Answer: E
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 16:
+How can you make an electromagnet stronger?
+A. All the above
+B. Increase the number of turns in the coil
+C. Use a small iron core
+D. Decrease the current through the wire
+E. 
+Answer: B
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 17:
+When a charge moves perpendicular to the magnetic field direction, the magnetic force has a ___ value.
+A. Minimum
+B. Unknown
+C. Maximum
+D. Zero
+E. 
+Answer: C
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 18:
+At a junction in a closed circuit, the sum of currents entering equals the sum leaving because:
+A. The nearest battery sets the junction potential
+B. There is no energy transformation in a loop
+C. Current is used up after leaving a junction
+D. Charge is neither created nor destroyed at a junction
+E. 
+Answer: D
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 19:
+A 0.40 m wire moves at 14.0 mm/s perpendicular to a magnetic field of 8.0 T. What EMF is induced?
+A. 448 V
+B. 4.48 × 10^-3 V
+C. 448 V
+D. 44.8 × 10^-3 V
+E. 
+Answer: B
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 20:
+A positive particle moves upward while the magnetic field points right. The magnetic force is:
+A. Into the page
+B. Zero
+C. Right
+D. Out of the page
+E. 
+Answer: A
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 21:
+What is an electromagnet?
+A. A magnet that can produce a magnetic field only
+B. None of all
+C. A magnet that can produce electricity
+D. A type of battery
+E. 
+Answer: B
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 22:
+An electron gains 1 V of electrical potential. If two electrons are pushed instead of one, the electrical potential gained is:
+A. 1 V
+B. 0.5 V
+C. 0.25 V
+D. 2 V
+E. 
+Answer: A
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 23:
+For a proton balanced by an electric field against gravity, the field direction is:
+A. Horizontally
+B. Downward
+C. Upward
+D. Into the page
+E. 
+Answer: C
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 24:
+Which law states the working principle of the generator?
+A. Biot–Savart law
+B. Faraday's law of electromagnetic induction
+C. Kirchhoff's law
+D. Ohm's law
+E. 
+Answer: B
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 25:
+Which equipment converts mechanical energy to electrical energy?
+A. D.C. motor
+B. A.C. motor
+C. Transformer
+D. Generator
+E. 
+Answer: D
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 26:
+The space around a current-carrying conductor in which its magnetic effect can be experienced is called:
+A. Electric field
+B. Magnetic field
+C. Magnetic pole
+D. Charge distribution
+E. 
+Answer: B
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 27:
+For most metals, resistivity decreases linearly with temperature.
+A. FALSE
+B. TRUE
+C. 
+D. 
+E. 
+Answer: A
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 28:
+A proton moves in a circular orbit of radius 14 cm in a 0.35 T magnetic field perpendicular to its velocity. Find its speed.
+A. 4.7 × 10^4 m/s
+B. 5 × 10^6 m/s
+C. 4.7 × 10^6 m/s
+D. 4.7 × 10^7 m/s
+E. 
+Answer: C
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 29:
+The surface charge density is smallest where the radius of curvature of the surface is smallest.
+A. TRUE
+B. FALSE
+C. 
+D. 
+E. 
+Answer: B
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 30:
+Which is NOT a property of electric charge?
+A. Charge is additive
+B. A charge is self-destructive
+C. Charge is conserved
+D. Charge is quantized
+E. 
+Answer: B
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 31:
+A charge moving through a uniform magnetic field experiences minimum force when:
+A. θ=90°
+B. θ=340°
+C. θ=270°
+D. θ=180°
+E. 
+Answer: D
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 32:
+What happens to an electromagnet when the electric current is stopped?
+A. The nail becomes an electromagnet
+B. It becomes an electric conductor
+C. It loses its magnetic properties
+D. It remains a permanent magnet
+E. 
+Answer: C
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 33:
+When a molecule is placed in an electric field, electrons are urged in the direction of the field and nuclei in the opposite direction.
+A. TRUE
+B. FALSE
+C. 
+D. 
+E. 
+Answer: B
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 34:
+A spherical metal shell carries a uniform negative charge. Which statement is true?
+A. Potential at the center equals potential at the shell surface
+B. Potential at the center is lower than at the shell surface
+C. Potential is lowest at the center
+D. Potential is highest at the center
+E. 
+Answer: A
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 35:
+The potential of a charge at infinity is:
+A. Zero
+B. 1 V
+C. -1 V
+D. Infinity
+E. 
+Answer: A
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 36:
+If resistance stays the same while current increases, what happens to power?
+A. Remains the same
+B. Unknown
+C. Increases
+D. Decreases
+E. 
+Answer: C
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 37:
+The SI unit of linear charge density is:
+A. C/m²
+B. C/m
+C. C/cm
+D. C/m³
+E. 
+Answer: B
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 38:
+A charge moving parallel to a current of other charges experiences a force parallel to its own velocity.
+A. FALSE
+B. TRUE
+C. 
+D. 
+E. 
+Answer: A
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 39:
+The magnetic field has no effect on a moving charge but only affects static charges.
+A. TRUE
+B. FALSE
+C. 
+D. 
+E. 
+Answer: B
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 40:
+A superconducting infinite wire carries 1044 A. Find the magnetic field at 1 m from the wire.
+A. 1.6 × 10^-? T
+B. 2 × 10^-? T
+C. 3.2 × 10^-? T
+D. 8 × 10^-? T
+E. 
+Answer: B
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 41:
+During discharging a capacitor through a resistor, voltage across the capacitor increases more slowly as it becomes difficult to force the remaining charge out.
+A. TRUE
+B. FALSE
+C. 
+D. 
+E. 
+Answer: B
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 42:
+Biot–Savart law in magnetism is analogous to which law in electrostatics?
+A. Ampere's law
+B. Faraday's law
+C. Gauss's law
+D. Coulomb's law
+E. 
+Answer: D
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 43:
+With respect to a capacitor, which relationship is true?
+A. C=Q×V
+B. Q=C/V
+C. V=C×Q
+D. V=Q/C
+E. 
+Answer: D
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 44:
+A long straight wire carries current along +y. A charged particle moves parallel to the wire. If B is into the page, the magnetic force direction will:
+A. Make 45° with y-axis
+B. Be parallel to the wire
+C. Be perpendicular to the wire
+D. Be zero
+E. 
+Answer: D
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 45:
+A coil encloses flux 0.256 T·m² when the angle between its normal and B is 70°. What is the flux when the angle becomes 40°?
+A. 0.332 T·m²
+B. 0.114 T·m²
+C. 0.573 T·m²
+D. 0.198 T·m²
+E. 
+Answer: A
+
+Section: Section 1 — Quiz screenshots (46-Q)
+Question 46:
+The net electric flux through any open surface equals the net charge inside divided by the permittivity of free space.
+A. FALSE
+B. TRUE
+C. 
+D. 
+E. 
+Answer: A
+
+Section: Section 2 — Spring 2023–2024 final exam (MCQ)
+Question 47:
+Work done to bring a unit positive charge from infinity to a point in an electric field is known as:
+A. Electric potential
+B. Electric field
+C. Electric flux
+D. Electric force
+E. 
+Answer: A
+
+Section: Section 2 — Spring 2023–2024 final exam (MCQ)
+Question 48:
+The electric potential of a point charge at infinity is:
+A. 1 V
+B. Zero
+C. Equal to that on the surface
+D. None of these
+E. 
+Answer: B
+
+Section: Section 2 — Spring 2023–2024 final exam (MCQ)
+Question 49:
+If a charged body is moved in an electric field against the Coulomb force:
+A. Work is done by the electric field
+B. Total energy of the system decreases
+C. Work is done on the body by an external agent
+D. Electric field intensity decreases
+E. 
+Answer: C
+
+Section: Section 2 — Spring 2023–2024 final exam (MCQ)
+Question 50:
+The capacitance depends on the geometry of the capacitor.
+A. TRUE
+B. FALSE
+C. 
+D. 
+E. 
+Answer: A
+
+Section: Section 2 — Spring 2023–2024 final exam (MCQ)
+Question 51:
+Which statement is correct?
+A. Electric charge is conserved
+B. Electric charge is quantized
+C. There are two types of charges
+D. All of the above
+E. 
+Answer: D
+
+Section: Section 2 — Spring 2023–2024 final exam (MCQ)
+Question 52:
+A 330 μF strobe-light capacitor is charged to 400 V. How much energy is stored?
+A. 0.066 J
+B. 26.4 J
+C. 40.4 J
+D. 33.4 J
+E. 
+Answer: B
+
+Section: Section 2 — Spring 2023–2024 final exam (MCQ)
+Question 53:
+The rate at which energy is supplied by a source and lost by resistance is:
+A. Electric potential
+B. Kinetic energy
+C. Power
+D. Capacitance
+E. 
+Answer: C
+
+Section: Section 2 — Spring 2023–2024 final exam (MCQ)
+Question 54:
+The net motion of ______ is opposite the direction of the electric field.
+A. Protons
+B. Neutrons
+C. Photons
+D. Electrons
+E. 
+Answer: D
+
+Section: Section 2 — Spring 2023–2024 final exam (MCQ)
+Question 55:
+A metallic wire has the smallest resistance when it is:
+A. Thin, short and hot
+B. Thick, short and cool
+C. Thick, long and hot
+D. Thin, short and cool
+E. 
+Answer: B
+
+Section: Section 2 — Spring 2023–2024 final exam (MCQ)
+Question 56:
+The electric field inside a conductor is not zero.
+A. TRUE
+B. FALSE
+C. 
+D. 
+E. 
+Answer: A
+
+Section: Section 2 — Spring 2023–2024 final exam (MCQ)
+Question 57:
+A current-carrying wire is perpendicular to the page. From the shown magnetic-field direction, the current is:
+A. Into the page
+B. Out of the page
+C. Clockwise
+D. Counter-clockwise
+E. 
+Answer: B
+
+Section: Section 2 — Spring 2023–2024 final exam (MCQ)
+Question 58:
+The electric field intensity of a charged rod is directly proportional to the radius of the rod.
+A. TRUE
+B. FALSE
+C. 
+D. 
+E. 
+Answer: B
+
+Section: Section 2 — Spring 2023–2024 final exam (MCQ)
+Question 59:
+Which does NOT affect capacitance?
+A. Area of plates
+B. Material between plates
+C. Separation of plates
+D. Energy stored in capacitor
+E. 
+Answer: D
+
+Section: Section 2 — Spring 2023–2024 final exam (MCQ)
+Question 60:
+For most metals, resistivity decreases with increasing temperature.
+A. TRUE
+B. FALSE
+C. 
+D. 
+E. 
+Answer: B
+
+Section: Section 2 — Spring 2023–2024 final exam (MCQ)
+Question 61:
+When does a dielectric become a conductor?
+A. At avalanche breakdown
+B. In a magnetic field
+C. At dielectric breakdown
+D. All of the above
+E. 
+Answer: C
+
+Section: Section 2 — Spring 2023–2024 final exam (MCQ)
+Question 62:
+The Gaussian surface of a charged spherical shell is:
+A. Sphere
+B. Cube
+C. Cylinder
+D. Pyramid
+E. 
+Answer: A
+
+Section: Section 3 — Fall 2024–2025 final exam (MCQ)
+Question 63:
+If a charged body is moved in an electric field against the Coulomb force:
+A. Work is done by the electric field
+B. Total energy of the system decreases
+C. Work is done on the body by an external agent
+D. Electric field intensity decreases
+E. 
+Answer: C
+
+Section: Section 3 — Fall 2024–2025 final exam (MCQ)
+Question 64:
+An electron gains 1 V electrical potential. If two electrons are pushed instead of one, the electrical potential gained is:
+A. 0.25 V
+B. 0.5 V
+C. 1 V
+D. 2 V
+E. 
+Answer: C
+
+Section: Section 3 — Fall 2024–2025 final exam (MCQ)
+Question 65:
+A point charge of 2 nC is at the origin. What is the electric potential at 1 m?
+A. 18 V
+B. 4.5 V
+C. 18 kV
+D. None of these
+E. 
+Answer: A
+
+Section: Section 3 — Fall 2024–2025 final exam (MCQ)
+Question 66:
+Which of the following is a vector?
+A. Electric potential
+B. Electric field
+C. Capacitance
+D. Equipotential lines
+E. 
+Answer: B
+
+Section: Section 3 — Fall 2024–2025 final exam (MCQ)
+Question 67:
+Two isolated charges attract with force F. If their separation is halved, the new force is:
+A. 4F
+B. F
+C. 3F/2
+D. 2F
+E. 
+Answer: A
+
+Section: Section 3 — Fall 2024–2025 final exam (MCQ)
+Question 68:
+The electric field inside a conducting solid sphere is maximum.
+A. TRUE
+B. FALSE
+C. 
+D. 
+E. 
+Answer: B
+
+Section: Section 3 — Fall 2024–2025 final exam (MCQ)
+Question 69:
+The net electric flux through any open surface equals the net charge inside divided by ε0.
+A. TRUE
+B. FALSE
+C. 
+D. 
+E. 
+Answer: B
+
+Section: Section 3 — Fall 2024–2025 final exam (MCQ)
+Question 70:
+Two isolated metallic spheres of radii r and 3r carry the same charge Q. Which stores more electric energy?
+A. The smaller sphere
+B. The larger sphere
+C. Needs more data
+D. 
+E. 
+Answer: A
+
+Section: Section 3 — Fall 2024–2025 final exam (MCQ)
+Question 71:
+Two neutral metal spheres are separated by 0.3 km. What charge must be transferred to produce an attraction of 1000 N?
+A. 0.1 C
+B. 0.2 C
+C. 0.4 C
+D. 0.6 C
+E. 
+Answer: A
+
+Section: Section 3 — Fall 2024–2025 final exam (MCQ)
+Question 72:
+The Gaussian surface of a line charge is:
+A. Sphere
+B. Cylinder
+C. Cube
+D. Circle
+E. 
+Answer: B
+
+Section: Section 3 — Fall 2024–2025 final exam (MCQ)
+Question 73:
+Which statement is correct?
+A. In a solid conductor, electrons do not move freely
+B. Halfway between equal and opposite point charges, net E is zero
+C. Electric charge is quantized
+D. Electric-field direction changes with the sign of test charge
+E. 
+Answer: C
+
+Section: Section 3 — Fall 2024–2025 final exam (MCQ)
+Question 74:
+Potential difference is the work done in moving a unit positive charge from one point to another in an electric field.
+A. TRUE
+B. FALSE
+C. 
+D. 
+E. 
+Answer: A
+
+Section: Section 3 — Fall 2024–2025 final exam (MCQ)
+Question 75:
+A 3.0 C charge moves from A to B and its potential energy decreases by 27 J. Point B is:
+A. 9 V lower than A
+B. 9 V higher than A
+C. 81 V higher than A
+D. 81 V lower than A
+E. 
+Answer: B
+
+Section: Section 3 — Fall 2024–2025 final exam (MCQ)
+Question 76:
+The electrostatic force between Q1=2 nC and Q2=-3 nC separated by 1 m is:
+A. 54 nN attraction
+B. 54 nN repulsion
+C. 5.4×10^-8 N
+D. 5.4 N
+E. 
+Answer: A
+
+Section: Section 3 — Fall 2024–2025 final exam (MCQ)
+Question 77:
+The excess charge on an isolated conductor lies on its outer surface.
+A. TRUE
+B. FALSE
+C. 
+D. 
+E. 
+Answer: A
+
+Section: Section 3 — Fall 2024–2025 final exam (MCQ)
+Question 78:
+Any materials can be affected by electrostatic force.
+A. TRUE
+B. FALSE
+C. 
+D. 
+E. 
+Answer: A
+
+Section: Section 4
+Question 79:
+Two symmetrically opposite charged sheets each have surface charge density 15 μC/m² and area 6 cm². The electric field between the sheets is:
+A. 0.025 N/C
+B. 0.0125 V/m
+C. 2.8×10^6 V/m
+D. Zero
+E. 
+Answer: C
+
+Section: Section 4
+Question 80:
+Three wires meet at a junction. 0.5 A flows toward the junction and 0.3 A flows away. The third-wire current is:
+A. 0.2 A toward
+B. 0.8 A away
+C. 0.2 A away
+D. 0.8 A toward
+E. 
+Answer: C
+
+Section: Section 4
+Question 81:
+Voltage is analogous to:
+A. Pressure
+B. Energy
+C. Work
+D. Charge
+E. 
+Answer: A
+
+Section: Section 4
+Question 82:
+Charges Q1=+10 μC and Q2=-9 μC are 10 cm apart. Where should a third charge be placed for zero net force?
+A. 5 cm from Q1 and 15 cm from Q2
+B. 1 cm from Q1 and 11 cm from Q2
+C. 10 cm from Q1 and 6 cm from Q2
+D. 30 cm from Q1 and 7 cm from Q2
+E. 
+Answer: A
+
+Section: Section 4
+Question 83:
+The SI unit of surface charge density is:
+A. C/m²
+B. C/m
+C. C/cm
+D. C/m³
+E. 
+Answer: A
+
+Section: Section 4
+Question 84:
+For most metals, resistivity decreases linearly with temperature.
+A. FALSE
+B. TRUE
+C. 
+D. 
+E. 
+Answer: A
+
+Section: Section 4
+Question 85:
+How much charge is on each plate of a 6 μF capacitor connected to a 15 V battery?
+A. 540 μC
+B. 90 μC
+C. 6 μC
+D. 2.5 μC
+E. 
+Answer: B
+
+Section: Section 4
+Question 86:
+A charged conductor has its charge only on its outer surface. This is true for:
+A. Hollow conductors only
+B. Spherical conductors only
+C. All conductors
+D. Conductors without sharp edges
+E. 
+Answer: C
+
+Section: Section 4
+Question 87:
+For two suspended spheres with charges Q and 2Q from a common point, the two angles with the vertical are related by:
+A. They depend only on masses, not charges
+B. One is twice the other
+C. They must always be different
+D. Interaction forces are equal in magnitude
+E. 
+Answer: D
+
+Section: Section 4
+Question 88:
+Potential difference is the work done in moving a unit positive charge from one point to another.
+A. FALSE
+B. TRUE
+C. 
+D. 
+E. 
+Answer: B
+
+Section: Section 4
+Question 89:
+For a proton balanced against gravity by an electric field, the field direction is:
+A. Upward
+B. Downward
+C. Into the page
+D. Horizontally
+E. 
+Answer: A
+
+Section: Section 4
+Question 90:
+Electric flux depends on:
+A. Outside charge
+B. Inside charge
+C. Shape
+D. Distance
+E. 
+Answer: B
+
+Section: Section 4
+Question 91:
+During capacitor discharging through a resistor, voltage across the capacitor increases more slowly as the remaining charge is forced out.
+A. FALSE
+B. TRUE
+C. 
+D. 
+E. 
+Answer: A
+
+Section: Section 4
+Question 92:
+The surface charge density is smallest where the radius of curvature is smallest.
+A. TRUE
+B. FALSE
+C. 
+D. 
+E. 
+Answer: B
+
+Section: Section 4
+Question 93:
+An electron released from rest in a uniform electric field moves so that its potential energy:
+A. Increases toward lower potential
+B. Increases toward higher potential
+C. Decreases toward lower potential
+D. Decreases toward higher potential
+E. 
+Answer: D
+
+Section: Section 4
+Question 94:
+A 5.0 cm radius sphere is placed in an electric field of 2.0 kN/C. What is the electric flux through the sphere?
+A. 0
+B. Data are incomplete
+C. -15.7 N·m²/C
+D. 15.7 N·m²/C
+E. 
+Answer: A
+
+Section: Section 4
+Question 95:
+Two capacitors C1=2 mF and C2=16 mF are connected. Their equivalent capacitances in parallel and series are:
+A. 1.78 mF; 18 mF
+B. 18 mF; 1.78 mF
+C. 18 mF; 1.78 mF
+D. 1.78 F; 18 mF
+E. 
+Answer: B
+
+Section: Section 4
+Question 96:
+Which is not a property of charge?
+A. Charge is quantized
+B. A charge is self-destructive
+C. Charge is conserved
+D. Charge is additive
+E. 
+Answer: B
+
+Section: Section 4
+Question 97:
+Total charge before and after a reaction involving charged particles is always the same. This is:
+A. Conservation of energy
+B. Conservation of charge
+C. Law of motion
+D. Quantization of charge
+E. 
+Answer: B
+
+Section: Section 4
+Question 98:
+A conductor's length is doubled and cross-sectional area halved. If its original resistance is R, the new resistance is:
+A. R/2
+B. R
+C. 4R
+D. 2R
+E. 
+Answer: C
+
+Section: Section 4
+Question 99:
+Two isolated metallic spheres of radii r and 3r carry the same charge Q. Which stores more electric energy?
+A. Both same
+B. Larger sphere
+C. Smaller sphere
+D. Needs more information
+E. 
+Answer: C
+
+Section: Section 4
+Question 100:
+A parallel-plate capacitor is connected to a battery. A dielectric of relative permittivity 2.5 is inserted. The ratio Q_without/Q_with is:
+A. 0.0868055555555556
+B. 0.0430555555555556
+C. 0.0444444444444444
+D. 0.209722222222222
+E. 
+Answer: A
+
+Section: Section 4
+Question 101:
+If current remains the same and charge-carrier density doubles, what happens to average drift speed?
+A. Halves
+B. Doubles
+C. No change
+D. Becomes zero
+E. 
+Answer: A
+
+Section: Section 4
+Question 102:
+The potential of a charge at infinity is:
+A. Infinity
+B. 1 V
+C. -1 V
+D. Zero
+E. 
+Answer: D
+
+Section: Section 4
+Question 103:
+Which surface has the highest electric flux, ignoring the signs?
+A. Flux is the same through all four surfaces
+B. Surface C
+C. Surface A
+D. Surface B
+E. 
+Answer: A
+
+Section: Section 4
+Question 104:
+A spherical metal shell carries uniform negative charge. Which is true?
+A. Potential at center equals potential at shell surface
+B. Potential is highest at center
+C. Potential at center is lower than at shell surface
+D. Potential is lowest at center
+E. 
+Answer: A
+
+Section: Section 4
+Question 105:
+Two collinear forces act on a charge: 8 N east and 3 N west. Resultant force is:
+A. 5 N east
+B. 5 N west
+C. 11 N east
+D. 11 N west
+E. 
+Answer: A
+
+Section: Section 4
+Question 106:
+The electric field of a positive point charge points:
+A. Tangentially around the charge
+B. Radially outward
+C. Always upward
+D. Radially inward
+E. 
+Answer: B
+
+Section: Section 4
+Question 107:
+Two neutral metal spheres are separated by 0.3 km. What charge transfer produces an attraction of 1000 N?
+A. 0.2 nC
+B. 0.1 C
+C. 0.4 C
+D. 0.6 C
+E. 
+Answer: B
+
+Section: Section 4
+Question 108:
+A metallic wire has the smallest resistance when it is:
+A. Thick, long and hot
+B. Thick, short and cool
+C. Thin, short and hot
+D. Thin, short and cool
+E. 
+Answer: B
+
+Section: Section 4
+Question 109:
+Conduction electrons move to the right in a wire. This indicates:
+A. Current density and electric field both point left
+B. Current density points left; electric-field direction unknown
+C. Current density left and electric field right
+D. Current density right and electric field left
+E. 
+Answer: C
+
+Section: Section 4
+Question 110:
+When does a dielectric become a conductor?
+A. In a magnetic field
+B. At dielectric breakdown
+C. At avalanche breakdown
+D. At high temperature
+E. 
+Answer: B
+
+Section: Section 4
+Question 111:
+The capacitance of a parallel-plate capacitor increases when plate separation increases.
+A. TRUE
+B. FALSE
+C. 
+D. 
+E. 
+Answer: B
+
+Section: Section 4
+Question 112:
+A 47 pF capacitor has a 6 V potential difference. Its stored energy is:
+A. 7.23×10^-3 J
+B. 6.76×10^-5 J
+C. 8.46×10^-10 J
+D. 5.94×10^-2 J
+E. 
+Answer: C
+
+Section: Section 4
+Question 113:
+Electric power is the rate at which energy is transferred to or from part of a circuit.
+A. TRUE
+B. FALSE
+C. 
+D. 
+E. 
+Answer: A
+
+Section: Section 4
+Question 114:
+For an ohmic conductor, which statement is false?
+A. Voltage increases linearly with current
+B. Resistance increases with length
+C. Resistance increases with temperature
+D. Resistance increases with radius
+E. 
+Answer: D
+
+Section: Section 4
+Question 115:
+If a charged body is moved against the Coulomb force:
+A. Total energy decreases
+B. Work is done by the field
+C. Work is done by an external agent
+D. Field intensity decreases
+E. 
+Answer: C
+
+Section: Section 4
+Question 116:
+Which statement is correct?
+A. Electric charge is quantized
+B. Electrons do not move freely in a solid conductor
+C. Electric-field direction depends on test-charge sign
+D. Field is zero halfway between equal and opposite charges
+E. 
+Answer: A
+
+Section: Section 4
+Question 117:
+If a point charge is placed in a constant electric field:
+A. Work is done by an external agent
+B. Total energy decreases
+C. Work is done by the electric field
+D. Field intensity decreases
+E. 
+Answer: C
+
+Section: Section 4
+Question 118:
+The electric field inside a conducting sphere is maximum.
+A. FALSE
+B. TRUE
+C. 
+D. 
+E. 
+Answer: A
+
+Section: Section 4
+Question 119:
+If two attracting charges are separated by half the original distance, the force becomes:
+A. 4F
+B. F
+C. F/4
+D. 2F
+E. 
+Answer: A
+
+Section: Section 4
+Question 120:
+Which of the following is the potential gained by two electrons if one electron gains 1 V?
+A. 2 V
+B. 0.25 V
+C. 1 V
+D. 0.5 V
+E. 
+Answer: C
+
+Section: Section 4
+Question 121:
+In a reinforcing loop, increased air conductivity tends to increase:
+A. Resistance of the cloud
+B. Distance between charges
+C. Charge flow
+D. Safety margin
+E. 
+Answer: C
+
+Section: Section 4
+Question 122:
+Work done to bring a unit positive charge from infinity to a point in an electric field is:
+A. Electric-field intensity
+B. Electric flux
+C. Electric potential
+D. Electric force
+E. 
+Answer: C
+
+Section: Section 4
+Question 123:
+A 1 pF parallel-plate capacitor has plate separation d. Separation becomes 2d and a dielectric of constant x is inserted; capacitance becomes 2 pF. Find x.
+A. 2
+B. 4
+C. 1
+D. 8
+E. 
+Answer: B
+
+Section: Section 4
+Question 124:
+For three capacitors in series, equivalent capacitance satisfies:
+A. Ceq=Q(V1+V2+V3)
+B. Ceq=C1+C2+C3
+C. 1/Ceq=1/C1+1/C2+1/C3
+D. Ceq=V/Q
+E. 
+Answer: C
+
+Section: Section 4
+Question 125:
+With respect to a capacitor, which relationship is true?
+A. C=Q×V
+B. Q=C/V
+C. V=C×Q
+D. V=Q/C
+E. 
+Answer: D
+
+Section: Section 4
+Question 126:
+An electron in an electric field of 756 N/C experiences acceleration with magnitude and direction:
+A. 2×10^12 m/s², same direction
+B. 1.99×10^14 m/s², opposite direction
+C. 5×10^12 m/s², opposite direction
+D. 1.98×10^14 m/s², same direction
+E. 
+Answer: B
+
+Section: Section 4
+Question 127:
+A cell phone battery operates at 12.0 V and delivers 0.9 mA. Required power is:
+A. 10.8 mW
+B. 108 mW
+C. 1.08 mW
+D. 108 W
+E. 
+Answer: A
+
+Section: Section 5 — Fall 2022–2023 final exam (MCQ)
+Question 128:
+Three point charges Q1 = 16 μC and Q2 = 36 μC are separated by a distance L = 1 m. The point at which the resultant electric force on Q3 is zero is:
+A. 40 cm from Q1 to the right (between Q1 and Q2)
+B. 40 cm from Q2
+C. 40 cm from Q1 to the left
+D. 50 cm from Q2
+E. 
+Answer: A
+
+Section: Section 5 — Fall 2022–2023 final exam (MCQ)
+Question 129:
+How many protons are in 10 μC?
+A. 7 × 10^13 e
+B. 6 × 10^13 e
+C. 7 × 10^12 e
+D. 6 × 10^10 e
+E. 
+Answer: B
+
+Section: Section 5 — Fall 2022–2023 final exam (MCQ)
+Question 130:
+What is the magnitude of a point charge (Q) that would create an electric field (E) of 81 kN/C at points 1 m away?
+A. 9 μC
+B. 90 nC
+C. 9 nC
+D. 0.9 mC
+E. 
+Answer: A
+
+Section: Section 5 — Fall 2022–2023 final exam (MCQ)
+Question 131:
+A 16 mC particle is moved from infinity to a point where the electric potential energy is 8 J. What is the electric potential at the particle's destination?
+A. 2 mV
+B. 5 mV
+C. 2 V
+D. 500 V
+E. 
+Answer: D
+
+Section: Section 5 — Fall 2022–2023 final exam (MCQ)
+Question 132:
+If the electric potential is zero in some region of space, then the electric field must be also zero in this region.
+A. TRUE
+B. FALSE
+C. 
+D. 
+E. 
+Answer: B
+
+Section: Section 5 — Fall 2022–2023 final exam (MCQ)
+Question 133:
+The potential near a negative charge is negative and increases toward zero at large distances.
+A. TRUE
+B. FALSE
+C. 
+D. 
+E. 
+Answer: A
+
+Section: Section 5 — Fall 2022–2023 final exam (MCQ)
+Question 134:
+The test charge (q0) must be a negatively small charge.
+A. TRUE
+B. FALSE
+C. 
+D. 
+E. 
+Answer: B
+
+Section: Section 5 — Fall 2022–2023 final exam (MCQ)
+Question 135:
+Equipotential surface is perpendicular to the electric field lines.
+A. TRUE
+B. FALSE
+C. 
+D. 
+E. 
+Answer: A
+
+Section: Section 5 — Fall 2022–2023 final exam (MCQ)
+Question 136:
+A uniform electric field 3 kN/C passes through a square of side 20 cm. The electric field makes an angle 60° with the normal of the area. Determine the flux (Φ) through the square.
+A. 0.06 N·m²/C
+B. 60 N·m²/C
+C. 600 N·m²/C
+D. 10^5 N·m²/C
+E. 
+Answer: B
+
+Section: Section 5 — Fall 2022–2023 final exam (MCQ)
+Question 137:
+The capacitance (C) is dependent on:
+A. The distance between two plates
+B. Type of dielectric material
+C. The geometry of the capacitor
+D. All the above
+E. 
+Answer: D
+
+Section: Section 5 — Fall 2022–2023 final exam (MCQ)
+Question 138:
+The electric flux (Φ) is zero if the normal of the surface is perpendicular to the electric field lines.
+A. TRUE
+B. FALSE
+C. 
+D. 
+E. 
+Answer: A
+
+Section: Section 5 — Fall 2022–2023 final exam (MCQ)
+Question 139:
+If the conductor is isolated, the electrons undergo random motion.
+A. TRUE
+B. FALSE
+C. 
+D. 
+E. 
+Answer: A
+
+Section: Section 5 — Fall 2022–2023 final exam (MCQ)
+Question 140:
+For most ______, resistivity increases linearly with increasing temperature over a limited temperature range.
+A. Metals
+B. Semiconductors
+C. Insulators
+D. None of all
+E. 
+Answer: A
+
+Section: Section 5 — Fall 2022–2023 final exam (MCQ)
+Question 141:
+Which of the following conditions can break the superconductivity of the materials?
+A. High temperature
+B. High magnetic field
+C. High current density
+D. All the above
+E. 
+Answer: D
+
+Section: Section 5 — Fall 2022–2023 final exam (MCQ)
+Question 142:
+Junction rule in Kirchhoff's Rules is a form of:
+A. Conservation of charge
+B. Conservation of energy
+C. Both A and B
+D. None of all
+E. 
+Answer: A
+
+Section: Section 5 — Fall 2022–2023 final exam (MCQ)
+Question 143:
+Once the capacitor is fully charged, the current in the circuit is maximum.
+A. TRUE
+B. FALSE
+C. 
+D. 
+E. 
+Answer: B
+
+Section: Section 5 — Fall 2022–2023 final exam (MCQ)
+Question 144:
+Charged particles move in a ______ in a plane perpendicular to the magnetic field.
+A. Circle
+B. Ellipse
+C. Line
+D. None of all
+E. 
+Answer: A
+
+Section: Section 5 — Fall 2022–2023 final exam (MCQ)
+Question 145:
+The unit of magnetic field is:
+A. N/C
+B. Tesla
+C. C/m
+D. C/m³
+E. 
+Answer: B
+
+Section: Section 5 — Fall 2022–2023 final exam (MCQ)
+Question 146:
+When a charge moves in a perpendicular path to magnetic field direction, the magnetic force will have a ______ value.
+A. Minimum
+B. Maximum
+C. Unknown
+D. Zero
+E. 
+Answer: B
+
+Section: Section 5 — Fall 2022–2023 final exam (MCQ)
+Question 147:
+Time constant (τ) of the capacitor equals:
+A. R/C
+B. RC
+C. C/R
+D. 1/RC
+E. 
+Answer: B
+
+
+`;
+
+/* =====================================================================
+   APP LOGIC — you should not need to edit anything below this line.
+===================================================================== */
+(function(){
+
+  const STORAGE_THEME_KEY = "quizbot-theme";
+  const STORAGE_SESSION_KEY = "quizbot-session";
+
+  /* ---------------- Parsing & validation ---------------- */
+  const QUESTION_HEADER_RE = /^Question\s*\d+\s*:?\s*$/i;
+  const SECTION_LINE_RE = /^Section\s*:\s*(.+?)\s*$/i;
+  const OPTION_LINE_RE = /^([A-Za-z])[\.\)]\s*(.*)$/;
+  const ANSWER_LINE_RE = /^Answer\s*:\s*([A-Za-z])\s*$/i;
+
+  function parseQuestionBankText(text){
+    const lines = String(text || "").split(/\r?\n/);
+    const blocks = [];
+    let current = null;
+    let currentSection = "General";
+
+    for(const rawLine of lines){
+      const line = rawLine.trim();
+      if(!line) continue;
+
+      const sectionMatch = line.match(SECTION_LINE_RE);
+      if(sectionMatch){
+        currentSection = sectionMatch[1].trim();
+        continue;
+      }
+
+      if(QUESTION_HEADER_RE.test(line)){
+        if(current) blocks.push(current);
+        current = { questionLines: [], options: [], answerLetter: null, section: currentSection };
+        continue;
+      }
+      if(!current) continue; // ignore stray text before the first question header
+
+      const ansMatch = line.match(ANSWER_LINE_RE);
+      if(ansMatch){
+        current.answerLetter = ansMatch[1].toUpperCase();
+        continue;
+      }
+      const optMatch = line.match(OPTION_LINE_RE);
+      if(optMatch){
+        const letter = optMatch[1].toUpperCase();
+        const optText = optMatch[2].trim();
+        if(optText.length > 0){
+          current.options.push({ letter, text: optText });
+        }
+        // an option line with no text after the letter is silently skipped
+        continue;
+      }
+      // otherwise treat this as (a continuation of) the question text,
+      // but only before any options have started
+      if(current.options.length === 0 && current.answerLetter === null){
+        current.questionLines.push(line);
+      }
+    }
+    if(current) blocks.push(current);
+    return blocks;
+  }
+
+  function normalizeParsedQuestion(block, idx){
+    try{
+      const questionText = block.questionLines.join(" ").trim();
+      if(!questionText){
+        console.warn(`[QuizBot] Question #${idx+1} skipped: missing question text.`);
+        return null;
+      }
+      if(block.options.length < 2){
+        console.warn(`[QuizBot] Question #${idx+1} skipped: fewer than 2 usable options.`);
+        return null;
+      }
+      if(!block.answerLetter){
+        console.warn(`[QuizBot] Question #${idx+1} skipped: missing "Answer:" line.`);
+        return null;
+      }
+      const correctIndex = block.options.findIndex(o=>o.letter===block.answerLetter);
+      if(correctIndex === -1){
+        console.warn(`[QuizBot] Question #${idx+1} skipped: answer letter "${block.answerLetter}" does not match any option.`);
+        return null;
+      }
+      return {
+        id: idx,
+        section: block.section || "General",
+        question: questionText,
+        options: block.options.map(o=>o.text),
+        correctIndex
+      };
+    }catch(e){
+      console.warn(`[QuizBot] Question #${idx+1} skipped due to an error:`, e);
+      return null;
+    }
+  }
+
+  const VALID_QUESTIONS = parseQuestionBankText(QUESTION_BANK_TEXT)
+    .map(normalizeParsedQuestion)
+    .filter(Boolean);
+
+  /* ---------------- Helpers ---------------- */
+  function shuffleArray(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+
+  function letterFor(i){ return String.fromCharCode(65+i); }
+
+  function fmtTime(totalSeconds){
+    const m = Math.floor(totalSeconds/60);
+    const s = totalSeconds%60;
+    return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+  }
+
+  function escapeHtml(str){
+    return String(str)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+
+  /* ---------------- Branding ---------------- */
+  function applyBranding(){
+    document.title = SITE_CONFIG.siteName;
+    document.getElementById("brandName").textContent = SITE_CONFIG.siteName;
+    document.getElementById("homeTitle").textContent = SITE_CONFIG.homeTitle;
+    document.getElementById("homeSubtitle").textContent = SITE_CONFIG.homeSubtitle;
+    document.getElementById("footerAuthor").textContent = SITE_CONFIG.authorName;
+    document.getElementById("footerTitle").textContent = SITE_CONFIG.authorTitle;
+
+    const logoEl = document.getElementById("brandLogo");
+    if(SITE_CONFIG.logoImageUrl && SITE_CONFIG.logoImageUrl.trim()){
+      logoEl.innerHTML = `<img src="${escapeHtml(SITE_CONFIG.logoImageUrl)}" alt="logo">`;
+    } else {
+      logoEl.textContent = SITE_CONFIG.logoText || "Q";
+    }
+  }
+
+  /* ---------------- Theme ---------------- */
+  const sunIcon = `<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>`;
+  const moonIcon = `<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>`;
+
+  function setTheme(theme){
+    document.documentElement.setAttribute("data-theme", theme);
+    document.getElementById("themeIcon").innerHTML = theme === "dark" ? sunIcon : moonIcon;
+    try{ localStorage.setItem(STORAGE_THEME_KEY, theme); }catch(e){}
+  }
+  function initTheme(){
+    let saved = null;
+    try{ saved = localStorage.getItem(STORAGE_THEME_KEY); }catch(e){}
+    setTheme(saved === "dark" || saved === "light" ? saved : (SITE_CONFIG.defaultTheme === "dark" ? "dark" : "light"));
+  }
+  document.getElementById("themeToggle").addEventListener("click", ()=>{
+    const cur = document.documentElement.getAttribute("data-theme");
+    setTheme(cur === "dark" ? "light" : "dark");
+  });
+
+  /* ---------------- Screen management ---------------- */
+  function showScreen(id){
+    document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    window.scrollTo({top:0, behavior:"instant" in window ? "instant" : "auto"});
+  }
+
+  /* ---------------- Home screen state ---------------- */
+  let selectedSections = new Set(["__FULL__"]);
+  let selectedTimerMinutes = SITE_CONFIG.defaultTimerMinutes; // number, 0 = none
+
+  const SECTION_NAMES = [...new Set(VALID_QUESTIONS.map(q => q.section || "General"))];
+
+  function buildSectionChips(){
+    const wrap = document.getElementById("sectionChips");
+    wrap.innerHTML = "";
+    const chips = [{label:"Full Bank", value:"__FULL__"}, ...SECTION_NAMES.map(name=>({label:name, value:name}))];
+    chips.forEach(c=>{
+      const el = document.createElement("div");
+      el.className = "chip" + (selectedSections.has(c.value) ? " active":"");
+      el.textContent = c.label;
+      el.addEventListener("click", ()=>{
+        if(c.value === "__FULL__"){
+          selectedSections.clear();
+          selectedSections.add("__FULL__");
+        }else{
+          selectedSections.delete("__FULL__");
+          if(selectedSections.has(c.value)) selectedSections.delete(c.value);
+          else selectedSections.add(c.value);
+          if(selectedSections.size === 0) selectedSections.add("__FULL__");
+        }
+        buildSectionChips();
+        updateSectionHint();
+        renderBankList();
+      });
+      wrap.appendChild(el);
+    });
+  }
+
+  function updateSectionHint(){
+    const hint = document.getElementById("sectionHint");
+    if(selectedSections.has("__FULL__")) hint.textContent = `Full Bank selected — ${VALID_QUESTIONS.length} questions available.`;
+    else {
+      const count = VALID_QUESTIONS.filter(q=>selectedSections.has(q.section || "General")).length;
+      hint.textContent = `${selectedSections.size} section${selectedSections.size===1?"":"s"} selected — ${count} question${count===1?"":"s"} available.`;
+    }
+  }
+
+  function buildTimerChips(){
+    const wrap = document.getElementById("timerChips");
+    wrap.innerHTML = "";
+    SITE_CONFIG.timerOptionsMinutes.forEach(min=>{
+      const el = document.createElement("div");
+      el.className = "chip" + (selectedTimerMinutes===min ? " active":"");
+      el.textContent = min===0 ? "No Timer" : (min+" Min");
+      el.addEventListener("click", ()=>{
+        selectedTimerMinutes = min;
+        buildTimerChips();
+      });
+      wrap.appendChild(el);
+    });
+  }
+
+  function updateBankStat(){
+    document.getElementById("bankStat").textContent =
+      VALID_QUESTIONS.length + (VALID_QUESTIONS.length===1 ? " question loaded" : " questions loaded");
+  }
+
+  /* ---------------- Bank review list (with search) ---------------- */
+  const searchInput = document.getElementById("searchInput");
+  const searchResults = document.getElementById("searchResults");
+  const BANK_LIST_LIMIT = 300;
+
+  function renderBankList(){
+    const q = searchInput.value.trim().toLowerCase();
+    const sectionQuestions = selectedSections.has("__FULL__")
+      ? VALID_QUESTIONS
+      : VALID_QUESTIONS.filter(item=>selectedSections.has(item.section || "General"));
+    const matches = q
+      ? sectionQuestions.filter(item=>item.question.toLowerCase().includes(q))
+      : sectionQuestions;
+    searchResults.innerHTML = "";
+
+    if(matches.length === 0){
+      searchResults.innerHTML = `<div class="search-empty">No matching questions found.</div>`;
+    } else {
+      const capped = matches.slice(0, BANK_LIST_LIMIT);
+      capped.forEach((item, index)=>{
+        const box = document.createElement("div");
+        box.className = "bank-item";
+
+        const header = document.createElement("div");
+        header.className = "bank-item-header";
+        const number = document.createElement("span");
+        number.className = "question-number";
+        number.textContent = String(index + 1);
+        number.setAttribute("aria-label", `Question ${index + 1}`);
+        const questionLabel = document.createElement("span");
+        questionLabel.className = "bank-item-text";
+        questionLabel.innerHTML = `<small style="display:block;opacity:.65;margin-bottom:3px;">${escapeHtml(item.section || "General")}</small>${escapeHtml(item.question)}`;
+        header.appendChild(number);
+        header.appendChild(questionLabel);
+
+        const optsWrap = document.createElement("div");
+        optsWrap.className = "options-list";
+        item.options.forEach((opt, oi)=>{
+          const optDiv = document.createElement("div");
+          optDiv.className = "option-btn" + (oi===item.correctIndex ? " review-option correct" : "");
+          optDiv.innerHTML = `<span class="letter">${letterFor(oi)}</span><span>${escapeHtml(opt)}</span>` +
+            (oi===item.correctIndex ? `<span class="review-tag correct">Correct</span>` : "");
+          optsWrap.appendChild(optDiv);
+        });
+
+        box.appendChild(header);
+        box.appendChild(optsWrap);
+        searchResults.appendChild(box);
+      });
+      if(matches.length > BANK_LIST_LIMIT){
+        const note = document.createElement("div");
+        note.className = "hint";
+        note.style.textAlign = "center";
+        note.textContent = `Showing first ${BANK_LIST_LIMIT} of ${matches.length} matches — refine your search to see more.`;
+        searchResults.appendChild(note);
+      }
+    }
+  }
+  searchInput.addEventListener("input", renderBankList);
+
+  /* ---------------- Toggles ---------------- */
+  const toggleShuffleQ = document.getElementById("toggleShuffleQ");
+  const toggleShuffleA = document.getElementById("toggleShuffleA");
+  toggleShuffleQ.checked = SITE_CONFIG.defaultShuffleQuestions;
+  toggleShuffleA.checked = SITE_CONFIG.defaultShuffleAnswers;
+
+  /* ---------------- Session (quiz state) ---------------- */
+  let session = null;
+  /*
+    session = {
+      questions: [{id, question, options, correctIndex}, ...],
+      answers: { [index]: chosenOptionIndex },
+      current: 0,
+      timerTotalSeconds: number or null,
+      timeRemaining: number or null,
+      startedAt: timestamp,
+      finished: bool
+    }
+  */
+  let timerHandle = null;
+
+  function persistSession(){
+    if(!session) return;
+    try{ localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(session)); }catch(e){}
+  }
+  function clearPersistedSession(){
+    try{ localStorage.removeItem(STORAGE_SESSION_KEY); }catch(e){}
+  }
+  function loadPersistedSession(){
+    try{
+      const raw = localStorage.getItem(STORAGE_SESSION_KEY);
+      if(!raw) return null;
+      const parsed = JSON.parse(raw);
+      if(parsed && Array.isArray(parsed.questions) && parsed.questions.length>0 && !parsed.finished){
+        return parsed;
+      }
+    }catch(e){}
+    return null;
+  }
+
+  function checkResumeAvailable(){
+    const prev = loadPersistedSession();
+    if(prev){
+      document.getElementById("resumeBanner").style.display = "block";
+      document.getElementById("btnResume").onclick = ()=>{
+        session = prev;
+        enterQuizScreen();
+      };
+      document.getElementById("btnDiscardResume").onclick = ()=>{
+        clearPersistedSession();
+        document.getElementById("resumeBanner").style.display = "none";
+      };
+    } else {
+      document.getElementById("resumeBanner").style.display = "none";
+    }
+  }
+
+  function buildSessionQuestions(){
+    let pool;
+
+    if(selectedSections.has("__FULL__")){
+      pool = VALID_QUESTIONS.slice();
+    }else{
+      pool = VALID_QUESTIONS.filter(q=>selectedSections.has(q.section || "General"));
+    }
+
+    if(toggleShuffleQ.checked) pool = shuffleArray(pool);
+
+    // Deep-copy + optionally shuffle answers, preserving correctness
+    return pool.map(q=>{
+      let options = q.options.slice();
+      let correctIndex = q.correctIndex;
+      if(toggleShuffleA.checked){
+        const order = shuffleArray(options.map((_,i)=>i)); // new order of original indices
+        const newOptions = order.map(i=>options[i]);
+        const newCorrect = order.indexOf(q.correctIndex);
+        options = newOptions;
+        correctIndex = newCorrect;
+      }
+      return { id:q.id, question:q.question, options, correctIndex };
+    });
+  }
+
+  document.getElementById("btnStart").addEventListener("click", ()=>{
+    if(VALID_QUESTIONS.length===0){
+      alert("The question bank is empty. Add questions to QUESTION_BANK_TEXT in the code first.");
+      return;
+    }
+    const questions = buildSessionQuestions();
+    if(questions.length===0){
+      alert("No questions available to start a quiz. Try clearing your selection.");
+      return;
+    }
+    let timerTotalSeconds = null;
+    if(selectedTimerMinutes && selectedTimerMinutes>0){
+      timerTotalSeconds = Math.round(selectedTimerMinutes*60);
+    }
+    session = {
+      questions,
+      answers: {},
+      current: 0,
+      timerTotalSeconds,
+      timeRemaining: timerTotalSeconds,
+      startedAt: Date.now(),
+      finished: false
+    };
+    persistSession();
+    enterQuizScreen();
+  });
+
+  /* ---------------- Quiz screen rendering ---------------- */
+  function enterQuizScreen(){
+    showScreen("screen-quiz");
+    startTimerIfNeeded();
+    renderQuestion();
+  }
+
+  function startTimerIfNeeded(){
+    if(timerHandle){ clearInterval(timerHandle); timerHandle = null; }
+    const pill = document.getElementById("timerPill");
+    if(session.timerTotalSeconds === null || session.timerTotalSeconds === undefined){
+      pill.style.display = "none";
+      return;
+    }
+    pill.style.display = "flex";
+    updateTimerDisplay();
+    timerHandle = setInterval(()=>{
+      if(!session || session.finished){ clearInterval(timerHandle); return; }
+      session.timeRemaining = Math.max(0, (session.timeRemaining||0) - 1);
+      updateTimerDisplay();
+      persistSession();
+      if(session.timeRemaining<=0){
+        clearInterval(timerHandle);
+        finishQuiz();
+      }
+    },1000);
+  }
+  function updateTimerDisplay(){
+    const el = document.getElementById("timerText");
+    const pill = document.getElementById("timerPill");
+    if(session.timeRemaining===null || session.timeRemaining===undefined) return;
+    el.textContent = fmtTime(session.timeRemaining);
+    pill.classList.toggle("low", session.timeRemaining<=60);
+  }
+
+  function renderQuestion(){
+    const q = session.questions[session.current];
+    document.getElementById("qCounter").textContent = `Question ${session.current+1} of ${session.questions.length}`;
+    document.getElementById("progressFill").style.width = (((session.current)/session.questions.length)*100)+"%";
+    document.getElementById("questionText").textContent = q.question;
+
+    const chosen = session.answers[session.current];
+    const answered = chosen !== undefined;
+
+    const list = document.getElementById("optionsList");
+    list.innerHTML = "";
+    q.options.forEach((opt, i)=>{
+      const btn = document.createElement("button");
+      btn.type = "button";
+      let cls = "option-btn";
+      if(answered){
+        if(i === q.correctIndex) cls += " review-option correct";
+        else if(i === chosen) cls += " review-option wrong";
+      }
+      btn.className = cls;
+      let tag = "";
+      if(answered && i === q.correctIndex) tag = `<span class="review-tag correct">Correct</span>`;
+      else if(answered && i === chosen) tag = `<span class="review-tag wrong">Your answer</span>`;
+      btn.innerHTML = `<span class="letter">${letterFor(i)}</span><span>${escapeHtml(opt)}</span>${tag}`;
+      if(answered){
+        btn.disabled = true;
+      } else {
+        btn.addEventListener("click", ()=>{
+          session.answers[session.current] = i;
+          persistSession();
+          renderQuestion();
+        });
+      }
+      list.appendChild(btn);
+    });
+
+    const feedback = document.getElementById("feedbackBanner");
+    if(answered){
+      const isCorrect = chosen === q.correctIndex;
+      feedback.style.display = "block";
+      feedback.className = "feedback-banner " + (isCorrect ? "correct" : "wrong");
+      feedback.textContent = isCorrect
+        ? "✓ Correct!"
+        : `✗ Incorrect — the correct answer is ${letterFor(q.correctIndex)}. ${q.options[q.correctIndex]}`;
+    } else {
+      feedback.style.display = "none";
+    }
+
+    document.getElementById("btnPrev").disabled = session.current===0;
+    const isLast = session.current === session.questions.length-1;
+    document.getElementById("btnNext").textContent = isLast ? "Finish Quiz" : "Next Question";
+
+    renderNavigator();
+  }
+
+  function renderNavigator(){
+    const nav = document.getElementById("navigator");
+    nav.innerHTML = "";
+    session.questions.forEach((_, i)=>{
+      const dot = document.createElement("div");
+      dot.className = "nav-dot" +
+        (session.answers[i]!==undefined ? " answered":"") +
+        (i===session.current ? " current":"");
+      dot.textContent = i+1;
+      dot.addEventListener("click", ()=>{
+        session.current = i;
+        renderQuestion();
+      });
+      nav.appendChild(dot);
+    });
+  }
+
+  document.getElementById("btnPrev").addEventListener("click", ()=>{
+    if(session.current>0){ session.current--; renderQuestion(); }
+  });
+  document.getElementById("btnNext").addEventListener("click", ()=>{
+    if(session.current < session.questions.length-1){
+      session.current++;
+      renderQuestion();
+    } else {
+      finishQuiz();
+    }
+  });
+
+  /* ---------------- Finish / results ---------------- */
+  function finishQuiz(){
+    if(timerHandle){ clearInterval(timerHandle); timerHandle = null; }
+    session.finished = true;
+    clearPersistedSession();
+
+    let correct=0, wrong=0, unanswered=0;
+    session.questions.forEach((q,i)=>{
+      const a = session.answers[i];
+      if(a===undefined) unanswered++;
+      else if(a===q.correctIndex) correct++;
+      else wrong++;
+    });
+    const total = session.questions.length;
+    const pct = total>0 ? Math.round((correct/total)*100) : 0;
+
+    document.getElementById("scorePct").textContent = pct+"%";
+    document.getElementById("scoreFrac").textContent = `${correct} / ${total}`;
+    document.getElementById("statCorrect").textContent = correct;
+    document.getElementById("statWrong").textContent = wrong;
+    document.getElementById("statUnanswered").textContent = unanswered;
+
+    const circumference = 2*Math.PI*74;
+    const ring = document.getElementById("ringProgress");
+    ring.setAttribute("stroke-dasharray", circumference.toFixed(2));
+    ring.setAttribute("stroke-dashoffset", (circumference*(1-pct/100)).toFixed(2));
+    ring.style.stroke = pct>=70 ? "var(--accent)" : (pct>=40 ? "var(--warn)" : "var(--danger)");
+
+    showScreen("screen-result");
+  }
+
+  document.getElementById("btnReview").addEventListener("click", renderReview);
+  document.getElementById("btnBackToResult").addEventListener("click", ()=>showScreen("screen-result"));
+
+  function renderReview(){
+    const wrap = document.getElementById("reviewList");
+    wrap.innerHTML = "";
+    session.questions.forEach((q,i)=>{
+      const userAns = session.answers[i];
+      const box = document.createElement("div");
+      box.className = "card";
+      box.style.margin = "0 0 12px 0";
+      box.style.padding = "16px";
+
+      let statusTag = "";
+      if(userAns===undefined) statusTag = `<span class="review-tag" style="color:var(--warn)">Unanswered</span>`;
+      else if(userAns===q.correctIndex) statusTag = `<span class="review-tag correct">Correct</span>`;
+      else statusTag = `<span class="review-tag wrong">Wrong</span>`;
+
+      let optionsHtml = "";
+      q.options.forEach((opt,oi)=>{
+        let cls = "option-btn review-option";
+        if(oi===q.correctIndex) cls+=" correct";
+        else if(oi===userAns) cls+=" wrong";
+        let tag = "";
+        if(oi===q.correctIndex) tag = `<span class="review-tag correct">Correct</span>`;
+        else if(oi===userAns) tag = `<span class="review-tag wrong">Your answer</span>`;
+        optionsHtml += `<div class="${cls}"><span class="letter">${letterFor(oi)}</span><span>${escapeHtml(opt)}</span>${tag}</div>`;
+      });
+
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:10px;">
+          <div style="font-weight:700;">Q${i+1}. ${escapeHtml(q.question)}</div>
+          ${statusTag}
+        </div>
+        <div class="options-list">${optionsHtml}</div>
+      `;
+      wrap.appendChild(box);
+    });
+    showScreen("screen-review");
+  }
+
+  document.getElementById("btnRetry").addEventListener("click", ()=>{
+    // Same settings, fresh attempt
+    const questions = buildSessionQuestions();
+    if(questions.length===0){ showScreen("screen-home"); return; }
+    session = {
+      questions,
+      answers: {},
+      current: 0,
+      timerTotalSeconds: session.timerTotalSeconds,
+      timeRemaining: session.timerTotalSeconds,
+      startedAt: Date.now(),
+      finished: false
+    };
+    persistSession();
+    enterQuizScreen();
+  });
+
+  document.getElementById("btnHome").addEventListener("click", ()=>{
+    clearPersistedSession();
+    checkResumeAvailable();
+    showScreen("screen-home");
+  });
+
+  /* Warn before leaving mid-quiz */
+  window.addEventListener("beforeunload", (e)=>{
+    if(session && !session.finished && document.getElementById("screen-quiz").classList.contains("active")){
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
+
+  /* ---------------- Init ---------------- */
+  applyBranding();
+  initTheme();
+  updateBankStat();
+  buildSectionChips();
+  updateSectionHint();
+  buildTimerChips();
+  renderBankList();
+  checkResumeAvailable();
+
+})();
+</script>
+</body>
+</html>
